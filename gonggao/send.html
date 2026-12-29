@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>生產部公告｜發布</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#FFF4E8">
+<script>
+  // 跟 Google 試算表交換資料（取代 Apps Script 的 google.script.run）
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxyQEUFnCZHdd1PuUAlXdddbeTHCsi5SNGVHB19uoTl_XY1et_YQMUkLCzcnGTM-54U8A/exec';
+  window.google = { script: { get run() {
+    var ok = null, fail = null, P;
+    var o = { withSuccessHandler: function (f) { ok = f; return P; }, withFailureHandler: function (f) { fail = f; return P; } };
+    P = new Proxy(o, { get: function (t, k) {
+      if (k in t) return t[k];
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: k, args: args }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.ok) { ok && ok(j.data); } else { fail && fail(new Error(j.error)); } })
+          .catch(function () { fail && fail(new Error('連線失敗，請確認網路')); });
+      };
+    } });
+    return P;
+  } } };
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600&display=swap">
+<style>
+  :root{--bg:#FFF4E8;--ink:#4A2C25;--ink2:#6B4A40;--mute:#8A6A5E;--pink:#FF9EB5;--pinkline:#FFC2CF;--pinksoft:#FFD0DA;--mint:#DDF2E6;--mintink:#2F6B4A}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Huninn','Fredoka','Microsoft JhengHei',sans-serif;-webkit-tap-highlight-color:transparent}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 20px 0;padding:12px 22px;background:#fff;border-radius:28px;border:3px solid var(--pinksoft);box-shadow:0 6px 0 var(--pinksoft)}
+  header h1{margin:0;font-weight:400;font-size:30px;letter-spacing:2px}
+  header small{display:block;font-size:14px;color:var(--mute)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .badge{padding:8px 18px;border-radius:999px;background:#FFE3EA;color:#A3123F;font-size:18px}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 40px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+  .panel{background:#fff;border-radius:28px;border:3px solid #F1E2D8;padding:24px 26px}
+  .form{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:16px}
+  .side{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
+  h2{margin:0;font-weight:400;font-size:24px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:18px;color:var(--ink2)}
+  input[type=text],input[type=password],input[type=datetime-local],textarea{font-family:inherit;font-size:20px;color:var(--ink);padding:12px 16px;border-radius:16px;border:3px solid #EADBD0;background:#FFFBF7;outline:none;width:100%}
+  input:focus,textarea:focus{border-color:var(--pink)}
+  textarea{min-height:150px;resize:vertical;line-height:1.6}
+  .count{align-self:flex-end;font-size:14px;color:var(--mute)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chips input{position:absolute;opacity:0;pointer-events:none}
+  .chips label{flex-direction:row;align-items:center}
+  .chips span{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;border:3px solid #EADBD0;background:#fff;font-size:19px;color:var(--ink2);cursor:pointer}
+  .chips input:checked + span{background:var(--pink);border-color:var(--pink);color:var(--ink)}
+  .chips input.imp:checked + span{background:#D93A49;border-color:#D93A49;color:#fff}
+  .chips input:focus-visible + span{outline:3px solid #7FA8D1;outline-offset:2px}
+  .two{display:flex;gap:16px;flex-wrap:wrap}.two>label{flex:1 1 200px}
+  .btn{min-height:56px;padding:0 26px;border-radius:999px;font-family:inherit;font-size:20px;cursor:pointer;background:#fff;border:3px solid #E8CFC4;color:var(--ink2)}
+  .btn-send{min-height:68px;border:0;background:var(--pink);box-shadow:0 6px 0 #E0708C;color:var(--ink);font-size:26px}
+  .btn-send:active{transform:translateY(4px);box-shadow:0 2px 0 #E0708C}
+  .btn-send:disabled{opacity:.6;cursor:wait}
+  .msg{min-height:26px;font-size:18px}
+  .ok{color:var(--mintink)}.err{color:#B3261E}
+  .login{max-width:460px;margin:60px auto;display:flex;flex-direction:column;gap:18px;text-align:center}
+  .login .remember{flex-direction:row;align-items:center;justify-content:center;gap:8px;font-size:17px}
+  .post{border-radius:22px;border:3px solid #F1E2D8;padding:14px 18px;display:flex;flex-direction:column;gap:8px;background:#fff}
+  .post.imp{border-color:var(--pinkline)}
+  .post.off{background:#F6EDE6;opacity:.85}
+  .ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tag{padding:3px 12px;border-radius:999px;font-size:15px}
+  .t-imp{background:#D93A49;color:#fff}.t-nor{background:#D6EBFF;color:#1E5A96}.t-tgt{background:#FFF0C9;color:#7A5600}.t-off{background:#E4D6CC;color:#5E4A40}
+  .pt{font-size:21px;flex:1;min-width:0;word-break:break-word}
+  .pm{font-size:15px;color:var(--mute)}
+  .reads{display:flex;gap:8px;flex-wrap:wrap}
+  .rd{font-size:15px;padding:3px 12px;border-radius:999px;background:#F3ECE7;color:#7A5A50}
+  .rd.yes{background:var(--mint);color:var(--mintink)}
+  .mini{min-height:40px;padding:0 16px;font-size:16px;border-radius:999px;border:2px solid #E8CFC4;background:#fff;color:#8A3B2E;font-family:inherit;cursor:pointer}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="14" cy="30" rx="9" ry="15" fill="#C98B5E" transform="rotate(18 14 30)"/><ellipse cx="50" cy="30" rx="9" ry="15" fill="#C98B5E" transform="rotate(-18 50 30)"/><circle cx="32" cy="34" r="20" fill="#F2C99A"/><ellipse cx="32" cy="42" rx="11" ry="8" fill="#FFF1DE"/><circle cx="24" cy="31" r="3" fill="#5A3B32"/><circle cx="40" cy="31" r="3" fill="#5A3B32"/><ellipse cx="32" cy="38" rx="3.5" ry="2.6" fill="#5A3B32"/><path d="M28 43 Q32 47 36 43" stroke="#5A3B32" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="18" cy="39" r="3.5" fill="#FF9EB1" opacity=".7"/><circle cx="46" cy="39" r="3.5" fill="#FF9EB1" opacity=".7"/></svg>
+    <div><h1>生產部公告｜發布</h1><small>長貫股份有限公司</small></div>
+  </div>
+  <span class="badge">主電腦／主平板專用</span>
+</header>
+
+<!-- 登入 -->
+<section id="vLogin" class="panel login">
+  <h2>請輸入發布密碼</h2>
+  <input type="password" id="pw" placeholder="密碼" aria-label="發布密碼" autocomplete="current-password">
+  <label class="remember"><input type="checkbox" id="remember" checked> 這台裝置記住密碼</label>
+  <button class="btn btn-send" type="button" id="btnLogin">進入</button>
+  <div class="msg err" id="loginMsg"></div>
+</section>
+
+<!-- 主畫面 -->
+<div class="wrap" id="vMain" hidden>
+  <section class="panel form">
+    <h2>發布新公告</h2>
+    <label>標題（必填）<input type="text" id="fTitle" maxlength="60" placeholder="例如：明日上午 8:00 全廠消防演練"></label>
+    <label>內容<textarea id="fContent" maxlength="1000" placeholder="可以換行"></textarea></label>
+    <div class="count" id="cnt">0 / 1000</div>
+
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:18px;color:var(--ink2)">等級</span>
+      <div class="chips" role="radiogroup" aria-label="等級">
+        <label><input type="radio" name="lv" value="一般" checked><span>一般</span></label>
+        <label><input type="radio" name="lv" value="重要" class="imp"><span>重要</span></label>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:18px;color:var(--ink2)">發給</span>
+      <div class="chips" role="radiogroup" aria-label="發給哪一組" id="tgtChips">
+        <label><input type="radio" name="tg" value="全部" checked><span>全部組別</span></label>
+      </div>
+    </div>
+    <div class="two">
+      <label>有效到（可不填，過了時間平板就不再跳出）<input type="datetime-local" id="fExp"></label>
+      <label>發布者<input type="text" id="fAuthor" maxlength="20" placeholder="主電腦"></label>
+    </div>
+    <button class="btn btn-send" type="button" id="btnSend">發送公告</button>
+    <div class="msg" id="sendMsg"></div>
+  </section>
+
+  <section class="side">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2>已發布的公告</h2>
+      <div style="display:flex;gap:10px">
+        <button class="btn" type="button" id="btnRefresh" style="min-height:46px;font-size:17px">重新整理</button>
+        <button class="btn" type="button" id="btnPwOpen" style="min-height:46px;font-size:17px">修改密碼</button>
+        <button class="btn" type="button" id="btnLogout" style="min-height:46px;font-size:17px">登出</button>
+      </div>
+    </div>
+    <div class="panel" id="pwPanel" hidden style="display:flex;flex-direction:column;gap:12px;border-color:var(--pinkline)">
+      <h2>修改發布密碼</h2>
+      <label>目前密碼<input type="password" id="pwOld" autocomplete="current-password"></label>
+      <label>新密碼（4～30 個字）<input type="password" id="pwNew" autocomplete="new-password"></label>
+      <label>再輸入一次新密碼<input type="password" id="pwNew2" autocomplete="new-password"></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-send" type="button" id="btnPwSave" style="min-height:56px;font-size:21px;padding:0 30px">確定修改</button>
+        <button class="btn" type="button" id="btnPwCancel">取消</button>
+      </div>
+      <div class="msg" id="pwMsg"></div>
+    </div>
+    <div class="pm">綠色＝那一組平板已經按「我知道了」</div>
+    <div id="posts" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+</div>
+
+<script>
+  var TEAMS = ['A', 'B', 'C'];
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var PW = '';
+  function $(id) { return document.getElementById(id); }
+
+  TEAMS.forEach(function (t) {
+    var l = document.createElement('label');
+    var i = document.createElement('input'); i.type = 'radio'; i.name = 'tg'; i.value = t;
+    var s = document.createElement('span'); s.textContent = 'Team ' + t;
+    l.appendChild(i); l.appendChild(s); $('tgtChips').appendChild(l);
+  });
+  var savedAuthor = store.get('gb_author'); if (savedAuthor) $('fAuthor').value = savedAuthor;
+
+  function login(pw, silent) {
+    $('loginMsg').textContent = '';
+    google.script.run.withSuccessHandler(function (ok) {
+      if (!ok) { if (!silent) $('loginMsg').textContent = '密碼不對喔'; store.del('gb_pw'); $('vLogin').hidden = false; return; }
+      PW = pw;
+      if ($('remember').checked) store.set('gb_pw', pw);
+      $('vLogin').hidden = true; $('vMain').hidden = false;
+      refresh();
+    }).withFailureHandler(function (e) { $('loginMsg').textContent = '連線失敗：' + e.message; $('vLogin').hidden = false; })
+      .checkPassword(pw);
+  }
+  $('btnLogin').onclick = function () { login($('pw').value, false); };
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login($('pw').value, false); });
+  $('btnLogout').onclick = function () { store.del('gb_pw'); PW = ''; $('pw').value = ''; $('vMain').hidden = true; $('vLogin').hidden = false; };
+
+  $('fContent').addEventListener('input', function () { $('cnt').textContent = this.value.length + ' / 1000'; });
+
+  function val(name) { var x = document.querySelector('input[name=' + name + ']:checked'); return x ? x.value : ''; }
+
+  $('btnSend').onclick = function () {
+    var data = { title: $('fTitle').value.trim(), content: $('fContent').value, level: val('lv'), target: val('tg'),
+      expiry: $('fExp').value, author: $('fAuthor').value.trim() };
+    var m = $('sendMsg');
+    if (!data.title) { m.className = 'msg err'; m.textContent = '請先輸入標題'; $('fTitle').focus(); return; }
+    $('btnSend').disabled = true; m.className = 'msg'; m.textContent = '發送中…';
+    store.set('gb_author', data.author);
+    google.script.run.withSuccessHandler(function () {
+      $('btnSend').disabled = false; m.className = 'msg ok'; m.textContent = '已發送！平板下一次檢查（30 秒內）就會顯示。';
+      $('fTitle').value = ''; $('fContent').value = ''; $('fExp').value = ''; $('cnt').textContent = '0 / 1000';
+      document.querySelector('input[name=lv][value=一般]').checked = true;
+      refresh();
+    }).withFailureHandler(function (e) {
+      $('btnSend').disabled = false; m.className = 'msg err'; m.textContent = '發送失敗：' + e.message;
+    }).postAnnouncement(PW, data);
+  };
+
+  function refresh() {
+    google.script.run.withSuccessHandler(drawPosts)
+      .withFailureHandler(function (e) { $('posts').textContent = '讀取失敗：' + e.message; })
+      .listForAdmin(PW);
+  }
+  $('btnRefresh').onclick = refresh;
+
+  function drawPosts(res) {
+    var box = $('posts'); box.innerHTML = '';
+    if (!res.items.length) { var e = document.createElement('div'); e.className = 'pm'; e.textContent = '還沒有公告'; box.appendChild(e); return; }
+    res.items.forEach(function (x) {
+      var off = x.status === '已撤下' || x.expired;
+      var d = document.createElement('div'); d.className = 'post' + (off ? ' off' : (x.level === '重要' ? ' imp' : ''));
+      var h = document.createElement('div'); h.className = 'ph';
+      var t1 = document.createElement('span'); t1.className = 'tag ' + (x.level === '重要' ? 't-imp' : 't-nor'); t1.textContent = x.level;
+      var t2 = document.createElement('span'); t2.className = 'tag t-tgt'; t2.textContent = x.target === '全部' ? '全部組別' : 'Team ' + x.target;
+      h.appendChild(t1); h.appendChild(t2);
+      if (off) { var t3 = document.createElement('span'); t3.className = 'tag t-off'; t3.textContent = x.status === '已撤下' ? '已撤下' : '已過期'; h.appendChild(t3); }
+      var tt = document.createElement('div'); tt.className = 'pt'; tt.textContent = x.title;
+      var pm = document.createElement('div'); pm.className = 'pm';
+      pm.textContent = x.time + '　' + (x.author || '') + (x.expiry ? '　有效到 ' + x.expiry : '');
+      var rd = document.createElement('div'); rd.className = 'reads';
+      var who = x.target === '全部' ? res.teams : [x.target];
+      who.forEach(function (t) {
+        var s = document.createElement('span'); var at = x.reads[t];
+        s.className = 'rd' + (at ? ' yes' : '');
+        s.textContent = 'Team ' + t + (at ? ' ✓ ' + at.slice(11) : ' 未讀');
+        rd.appendChild(s);
+      });
+      d.appendChild(h); d.appendChild(tt); d.appendChild(pm); d.appendChild(rd);
+      if (x.status !== '已撤下') {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = '撤下這則';
+        b.style.alignSelf = 'flex-end';
+        b.onclick = function () {
+          if (!confirm('撤下後平板就看不到這則公告了，確定？\n\n' + x.title)) return;
+          google.script.run.withSuccessHandler(refresh).withFailureHandler(function (e) { alert(e.message); })
+            .withdrawAnnouncement(PW, x.id);
+        };
+        d.appendChild(b);
+      }
+      box.appendChild(d);
+    });
+  }
+
+  /* 修改密碼 */
+  function pwClear() { $('pwOld').value = ''; $('pwNew').value = ''; $('pwNew2').value = ''; }
+  $('btnPwOpen').onclick = function () { pwClear(); $('pwMsg').textContent = ''; $('pwPanel').hidden = !$('pwPanel').hidden; };
+  $('btnPwCancel').onclick = function () { pwClear(); $('pwPanel').hidden = true; };
+  $('btnPwSave').onclick = function () {
+    var o = $('pwOld').value, n = $('pwNew').value, n2 = $('pwNew2').value, m = $('pwMsg');
+    if (n !== n2) { m.className = 'msg err'; m.textContent = '兩次輸入的新密碼不一樣'; return; }
+    if (n.trim().length < 4) { m.className = 'msg err'; m.textContent = '新密碼至少要 4 個字'; return; }
+    $('btnPwSave').disabled = true; m.className = 'msg'; m.textContent = '修改中…';
+    google.script.run.withSuccessHandler(function () {
+      $('btnPwSave').disabled = false;
+      PW = n.trim();
+      if (store.get('gb_pw')) store.set('gb_pw', PW);
+      pwClear(); m.className = 'msg ok'; m.textContent = '密碼已更改！其他裝置下次要用新密碼登入。';
+      setTimeout(function () { $('pwPanel').hidden = true; m.textContent = ''; }, 3000);
+    }).withFailureHandler(function (e) {
+      $('btnPwSave').disabled = false; m.className = 'msg err'; m.textContent = e.message;
+    }).changePassword(o, n);
+  };
+
+  var saved = store.get('gb_pw');
+  if (saved) { $('vLogin').hidden = true; login(saved, true); }
+</script>
+</body>
+</html>

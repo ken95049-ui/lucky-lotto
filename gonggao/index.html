@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>生產部公告</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#FFF4E8">
+<script>
+  // 跟 Google 試算表交換資料（取代 Apps Script 的 google.script.run）
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxyQEUFnCZHdd1PuUAlXdddbeTHCsi5SNGVHB19uoTl_XY1et_YQMUkLCzcnGTM-54U8A/exec';
+  window.google = { script: { get run() {
+    var ok = null, fail = null, P;
+    var o = { withSuccessHandler: function (f) { ok = f; return P; }, withFailureHandler: function (f) { fail = f; return P; } };
+    P = new Proxy(o, { get: function (t, k) {
+      if (k in t) return t[k];
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: k, args: args }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.ok) { ok && ok(j.data); } else { fail && fail(new Error(j.error)); } })
+          .catch(function () { fail && fail(new Error('連線失敗，請確認網路')); });
+      };
+    } });
+    return P;
+  } } };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600&display=swap">
+<style>
+  :root{
+    --bg:#FFF4E8; --ink:#4A2C25; --ink2:#6B4A40; --mute:#8A6A5E;
+    --pink:#FF9EB5; --pinkline:#FFC2CF; --pinksoft:#FFD0DA; --mint:#DDF2E6; --mintink:#2F6B4A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:'Huninn','Fredoka','Microsoft JhengHei',sans-serif;-webkit-tap-highlight-color:transparent}
+  body{display:flex;flex-direction:column;min-height:100vh;overflow:hidden}
+  .num{font-family:'Fredoka','Huninn',sans-serif}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    margin:16px 20px 0;padding:12px 22px;background:#fff;border-radius:28px;
+    border:3px solid var(--pinksoft);box-shadow:0 6px 0 var(--pinksoft)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand h1{margin:0;font-weight:400;font-size:clamp(24px,3vw,34px);letter-spacing:3px}
+  .brand small{display:block;font-size:14px;color:var(--mute)}
+  .right{display:flex;align-items:center;gap:16px}
+  .team{border:0;padding:8px 18px;border-radius:999px;background:var(--mint);color:var(--mintink);
+    font:600 19px 'Fredoka','Huninn',sans-serif;cursor:pointer;min-height:44px}
+  .clock{text-align:right}
+  .clock b{display:block;font:600 clamp(24px,2.6vw,32px) 'Fredoka',sans-serif}
+  .clock span{font-size:14px;color:var(--mute)}
+  .dog{width:58px;height:58px;flex:none;animation:bob 1.4s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+  @keyframes tw{from{opacity:.4;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+  @keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){.dog,.star{animation:none!important}.card{animation:none!important}}
+
+  main{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px clamp(20px,4vw,56px) 20px;min-height:0}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .hint{display:flex;align-items:center;gap:10px;font-size:clamp(20px,2vw,26px)}
+  .meta{font-size:16px;color:var(--mute)}
+  .star{animation:tw .9s ease-in-out infinite alternate}
+
+  .card{flex:1;min-height:0;position:relative;background:#fff;border-radius:34px;border:4px dashed var(--pinkline);
+    padding:clamp(20px,3vw,34px) clamp(22px,4vw,48px);display:flex;flex-direction:column;gap:16px;animation:pop .35s ease-out}
+  .tags{display:flex;gap:10px;flex-wrap:wrap}
+  .tag{padding:5px 16px;border-radius:999px;font-size:19px}
+  .t-imp{background:#D93A49;color:#fff}
+  .t-nor{background:#D6EBFF;color:#1E5A96}
+  .t-tgt{background:#FFF0C9;color:#7A5600}
+  .t-exp{background:#E4D6CC;color:#5E4A40}
+  .title{margin:0;font-weight:400;font-size:clamp(34px,4.4vw,54px);line-height:1.3;word-break:break-word}
+  .content{flex:1;min-height:0;overflow:auto;margin:0;font-size:clamp(22px,2.3vw,29px);line-height:1.75;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+  .expiry{display:flex;align-items:center;gap:8px;font-size:18px;color:var(--mute)}
+  .cloud{position:absolute;right:30px;bottom:22px}
+
+  .actions{display:flex;justify-content:flex-end;gap:16px;flex-wrap:wrap}
+  .btn{min-height:62px;padding:0 28px;border-radius:999px;font-family:inherit;font-size:22px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:10px;background:#fff;border:3px solid #E8CFC4;color:var(--ink2)}
+  .btn-ok{min-height:72px;padding:0 52px;border:0;background:var(--pink);box-shadow:0 6px 0 #E0708C;color:var(--ink);font-size:28px}
+  .btn-ok:active{transform:translateY(4px);box-shadow:0 2px 0 #E0708C}
+
+  .list{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;flex:1;padding-bottom:4px}
+  .item{display:flex;align-items:center;gap:18px;padding:16px 24px;border-radius:26px;background:#fff;border:3px solid #F1E2D8;
+    text-align:left;font-family:inherit;color:inherit;cursor:pointer;width:100%}
+  .item.imp{border-color:var(--pinkline)}
+  .item.old{background:#F6EDE6;border-color:#EADBD0}
+  .item .tag{flex:none;width:84px;text-align:center;padding:6px 0;font-size:18px}
+  .item .txt{flex:1;min-width:0}
+  .item .tt{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .cc{font-size:17px;color:#7A5A50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+  .item .when{flex:none;font-size:16px;color:#7A5A50;text-align:right;line-height:1.5}
+  .item.old .tt{color:#7A5A50}
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mute);font-size:22px}
+
+  .pick{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+  .pick h2{margin:0;font-weight:400;font-size:34px}
+  .pick .opts{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+  .pick button{width:200px;height:136px;border-radius:30px;border:3px solid var(--pinkline);background:#fff;
+    font:600 40px 'Fredoka','Huninn',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 6px 0 var(--pinksoft)}
+  .pick button span{display:block;font:400 18px 'Huninn',sans-serif;color:var(--mute)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#5A3B32;color:#fff;
+    padding:12px 22px;border-radius:999px;font-size:17px;display:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg class="dog" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="14" cy="30" rx="9" ry="15" fill="#C98B5E" transform="rotate(18 14 30)"/>
+      <ellipse cx="50" cy="30" rx="9" ry="15" fill="#C98B5E" transform="rotate(-18 50 30)"/>
+      <circle cx="32" cy="34" r="20" fill="#F2C99A"/>
+      <ellipse cx="32" cy="42" rx="11" ry="8" fill="#FFF1DE"/>
+      <g id="eyesOpen"><circle cx="24" cy="31" r="3" fill="#5A3B32"/><circle cx="40" cy="31" r="3" fill="#5A3B32"/>
+        <circle cx="25" cy="30" r="1" fill="#fff"/><circle cx="41" cy="30" r="1" fill="#fff"/></g>
+      <g id="eyesSmile" style="display:none"><path d="M21 31 Q24 28 27 31" stroke="#5A3B32" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M37 31 Q40 28 43 31" stroke="#5A3B32" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <ellipse cx="32" cy="38" rx="3.5" ry="2.6" fill="#5A3B32"/>
+      <path d="M28 43 Q32 47 36 43" stroke="#5A3B32" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="18" cy="39" r="3.5" fill="#FF9EB1" opacity=".7"/><circle cx="46" cy="39" r="3.5" fill="#FF9EB1" opacity=".7"/>
+    </svg>
+    <div><h1>生產部公告</h1><small>長貫股份有限公司</small></div>
+  </div>
+  <div class="right">
+    <button class="team" id="teamBtn" type="button" aria-label="切換組別">—</button>
+    <div class="clock"><b id="clk">--:--</b><span id="dt"></span></div>
+  </div>
+</header>
+
+<!-- 選組別（第一次打開） -->
+<main id="vPick" hidden>
+  <div class="pick">
+    <h2>這台平板是哪一組呢？</h2>
+    <div class="opts" id="pickOpts"></div>
+    <div class="meta">選一次就會記住，之後點右上角的組別可以換</div>
+  </div>
+</main>
+
+<!-- 有新公告 -->
+<main id="vNew" hidden>
+  <div class="row">
+    <div class="hint">
+      <svg class="star" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.2L21 9l-4.9 4.3L17.6 20 12 16.6 6.4 20l1.5-6.7L3 9l6.4-.8z" fill="#FFC53D"/></svg>
+      <span style="color:#C2185B">有新公告喔！</span>
+    </div>
+    <div class="meta" id="nTime"></div>
+  </div>
+  <article class="card" id="nCard">
+    <div class="tags"><span class="tag" id="nLevel"></span><span class="tag t-tgt" id="nTarget"></span></div>
+    <h2 class="title" id="nTitle"></h2>
+    <p class="content" id="nContent"></p>
+    <div class="expiry" id="nExpWrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="nExp"></span></div>
+    <svg class="cloud" width="110" height="66" viewBox="0 0 120 72" aria-hidden="true"><path d="M22 60 Q6 60 8 46 Q10 34 24 36 Q28 18 48 22 Q60 8 78 20 Q100 16 102 36 Q116 38 112 52 Q110 62 96 60 Z" fill="#E3F1FF"/><circle cx="48" cy="44" r="3" fill="#7FA8D1"/><circle cx="72" cy="44" r="3" fill="#7FA8D1"/><path d="M54 50 Q60 55 66 50" stroke="#7FA8D1" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+  </article>
+  <div class="actions">
+    <button class="btn" type="button" id="btnAll">看全部公告</button>
+    <button class="btn btn-ok" type="button" id="btnOk">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>我知道了
+    </button>
+  </div>
+</main>
+
+<!-- 看單則（從列表點進去） -->
+<main id="vOne" hidden>
+  <div class="row"><div class="hint" style="color:var(--ink2)">公告內容</div><div class="meta" id="oTime"></div></div>
+  <article class="card">
+    <div class="tags"><span class="tag" id="oLevel"></span><span class="tag t-tgt" id="oTarget"></span></div>
+    <h2 class="title" id="oTitle"></h2>
+    <p class="content" id="oContent"></p>
+    <div class="expiry" id="oExpWrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="oExp"></span></div>
+  </article>
+  <div class="actions"><button class="btn" type="button" id="btnBack">← 回到公告列表</button></div>
+</main>
+
+<!-- 沒有新公告：列表 -->
+<main id="vIdle" hidden>
+  <div class="row">
+    <div class="hint">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#9ADBB5"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span style="color:var(--mintink)">目前沒有新公告</span>
+      <span class="meta" style="font-size:18px">有新公告會自動出現喔</span>
+    </div>
+    <div class="meta" id="lastCheck">檢查中…</div>
+  </div>
+  <div style="font-size:22px;color:var(--ink2)">最近公告</div>
+  <div class="list" id="list"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var TEAMS = ['A', 'B', 'C'];
+  var URL_TEAM = (function () { var m = location.search.match(/[?&]team=([ABC])/i); return m ? m[1].toUpperCase() : ''; })();
+  var POLL = 30 * 1000;
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var team = URL_TEAM || store.get('gb_team', '');
+  var items = [];
+  var current = null;
+  var view = '';
+  var timer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function show(v) {
+    view = v;
+    ['vPick', 'vNew', 'vOne', 'vIdle'].forEach(function (id) { $(id).hidden = (id !== v); });
+    $('eyesOpen').style.display = (v === 'vNew') ? '' : 'none';
+    $('eyesSmile').style.display = (v === 'vNew') ? 'none' : '';
+  }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 3000); }
+
+  function readIds() { return store.get('gb_read_' + team, []); }
+  function addRead(id) { var r = readIds(); if (r.indexOf(id) < 0) { r.push(id); if (r.length > 300) r = r.slice(-300); store.set('gb_read_' + team, r); } }
+
+  /* 時鐘 */
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  function tick() {
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+    $('clk').textContent = p(d.getHours()) + ':' + p(d.getMinutes());
+    $('dt').textContent = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + '（' + WEEK[d.getDay()] + '）';
+  }
+  setInterval(tick, 1000); tick();
+
+  /* 選組別 */
+  function buildPick() {
+    var box = $('pickOpts'); box.innerHTML = '';
+    TEAMS.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.textContent = 'Team ' + t;
+      var s = document.createElement('span'); s.textContent = t + ' 組'; b.appendChild(s);
+      b.onclick = function () { team = t; store.set('gb_team', t); $('teamBtn').textContent = 'Team ' + t; load(); };
+      box.appendChild(b);
+    });
+  }
+  $('teamBtn').onclick = function () {
+    if (URL_TEAM) { toast('這台平板的組別寫在網址裡（Team ' + URL_TEAM + '）'); return; }
+    if (view === 'vPick') return;
+    buildPick(); show('vPick');
+  };
+
+  /* 讀資料 */
+  function load() {
+    if (!team) { buildPick(); show('vPick'); return; }
+    $('teamBtn').textContent = 'Team ' + team;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        items = res.items || [];
+        var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+        $('lastCheck').textContent = '最後檢查 ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+        render();
+      })
+      .withFailureHandler(function () {
+        $('lastCheck').textContent = '連線失敗，稍後自動重試';
+        if (!view || view === 'vPick') show('vIdle');
+      })
+      .getFeed(team);
+  }
+
+  function unread() {
+    var r = readIds();
+    return items.filter(function (x) { return !x.expired && r.indexOf(x.id) < 0; })
+      .sort(function (a, b) { return a.timeMs - b.timeMs; }); // 先顯示比較早的
+  }
+
+  function render() {
+    if (view === 'vOne' || view === 'vPick' && !team) return;
+    var u = unread();
+    if (u.length) { showNew(u[0]); } else { showIdle(); }
+  }
+
+  function fillCard(prefix, x) {
+    var lv = $(prefix + 'Level');
+    lv.textContent = x.level; lv.className = 'tag ' + (x.level === '重要' ? 't-imp' : 't-nor');
+    $(prefix + 'Target').textContent = x.target === '全部' ? '全部組別' : 'Team ' + x.target;
+    $(prefix + 'Title').textContent = x.title;
+    $(prefix + 'Content').textContent = x.content;
+    $(prefix + 'Time').textContent = x.time + ' 發布';
+    $(prefix + 'ExpWrap').hidden = !x.expiry;
+    $(prefix + 'Exp').textContent = '有效到 ' + x.expiry;
+  }
+
+  function showNew(x) {
+    var changed = !current || current.id !== x.id || view !== 'vNew';
+    current = x;
+    fillCard('n', x);
+    if (changed) { var c = $('nCard'); c.style.animation = 'none'; c.offsetHeight; c.style.animation = ''; }
+    show('vNew');
+  }
+
+  function showIdle() {
+    current = null;
+    var box = $('list'); box.innerHTML = '';
+    if (!items.length) {
+      var e = document.createElement('div'); e.className = 'empty'; e.textContent = '還沒有任何公告'; box.appendChild(e);
+    }
+    items.slice(0, 15).forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'item' + (x.expired ? ' old' : (x.level === '重要' ? ' imp' : ''));
+      var tg = document.createElement('span');
+      tg.className = 'tag ' + (x.expired ? 't-exp' : (x.level === '重要' ? 't-imp' : 't-nor'));
+      tg.textContent = x.expired ? '已過期' : x.level;
+      var tx = document.createElement('div'); tx.className = 'txt';
+      var tt = document.createElement('div'); tt.className = 'tt'; tt.textContent = x.title;
+      var cc = document.createElement('div'); cc.className = 'cc'; cc.textContent = x.content.replace(/\n/g, ' ');
+      tx.appendChild(tt); tx.appendChild(cc);
+      var wh = document.createElement('div'); wh.className = 'when';
+      wh.textContent = x.time.slice(5);
+      wh.appendChild(document.createElement('br'));
+      wh.appendChild(document.createTextNode(x.target === '全部' ? '全部組別' : 'Team ' + x.target));
+      b.appendChild(tg); b.appendChild(tx); b.appendChild(wh);
+      b.onclick = function () { fillCard('o', x); show('vOne'); };
+      box.appendChild(b);
+    });
+    show('vIdle');
+  }
+
+  $('btnOk').onclick = function () {
+    if (!current) return;
+    var id = current.id;
+    addRead(id);
+    google.script.run.markRead(id, team, store.get('gb_device', 'Team ' + team + ' 平板'));
+    render();
+  };
+  $('btnAll').onclick = function () { showIdle(); };
+  $('btnBack').onclick = function () { view = ''; render(); };
+
+  /* 定時檢查 + 平板從休眠回來馬上檢查 */
+  function startPoll() { clearInterval(timer); timer = setInterval(load, POLL); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { load(); startPoll(); } });
+  load(); startPoll();
+</script>
+</body>
+</html>
