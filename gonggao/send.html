@@ -16,10 +16,15 @@
       if (k in t) return t[k];
       return function () {
         var args = Array.prototype.slice.call(arguments);
-        fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: k, args: args }) })
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+        fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: k, args: args }), signal: ctl ? ctl.signal : undefined })
           .then(function (r) { return r.json(); })
-          .then(function (j) { if (j.ok) { ok && ok(j.data); } else { fail && fail(new Error(j.error)); } })
-          .catch(function () { fail && fail(new Error('連線失敗，請確認網路')); });
+          .then(function (j) { clearTimeout(timer); if (j.ok) { ok && ok(j.data); } else { fail && fail(new Error(j.error)); } })
+          .catch(function (e) {
+            clearTimeout(timer);
+            fail && fail(new Error(e && e.name === 'AbortError' ? '伺服器回應較慢，請按「重新整理」確認是否已送出' : '連線失敗，請確認網路'));
+          });
       };
     } });
     return P;
@@ -191,7 +196,8 @@
     $('btnSend').disabled = true; m.className = 'msg'; m.textContent = '發送中…';
     store.set('gb_author', data.author);
     google.script.run.withSuccessHandler(function () {
-      $('btnSend').disabled = false; m.className = 'msg ok'; m.textContent = '已發送！平板下一次檢查（30 秒內）就會顯示。';
+      $('btnSend').disabled = false; m.className = 'msg ok'; m.textContent = '已發送！正在通知平板…';
+      browserPush(data.level, data.target, m);
       $('fTitle').value = ''; $('fContent').value = ''; $('fExp').value = ''; $('cnt').textContent = '0 / 1000';
       document.querySelector('input[name=lv][value=一般]').checked = true;
       refresh();
@@ -199,6 +205,31 @@
       $('btnSend').disabled = false; m.className = 'msg err'; m.textContent = '發送失敗：' + e.message;
     }).postAnnouncement(PW, data);
   };
+
+  /* 推播：直接從這台裝置送到 ntfy（不經過 Google，比較快） */
+  var NTFY_TOPIC = 'cg-gonggao-74c0a8f51d';
+  var RECEIVE_URL = 'https://ken95049-ui.github.io/lucky-lotto/gonggao/';
+  function browserPush(level, target, m) {
+    var teams = target === '全部' ? TEAMS : [target];
+    var jobs = teams.map(function (t) {
+      return fetch('https://ntfy.sh/', {
+        method: 'POST',
+        body: JSON.stringify({
+          topic: NTFY_TOPIC + '-' + t,
+          title: (level === '重要' ? '【重要】' : '') + '生產部有新公告',
+          message: '點這裡打開公告欄查看（Team ' + t + '）',
+          priority: level === '重要' ? 5 : 4,
+          tags: ['loudspeaker'],
+          click: RECEIVE_URL + '?team=' + t
+        })
+      }).then(function (r) { return r.ok; }).catch(function () { return false; });
+    });
+    Promise.all(jobs).then(function (res) {
+      var bad = res.filter(function (x) { return !x; }).length;
+      if (!bad) { m.className = 'msg ok'; m.textContent = '已發送！平板已收到通知。'; }
+      else { m.className = 'msg err'; m.textContent = '公告已存好，但有 ' + bad + ' 組通知沒送出，平板打開公告頁仍看得到。'; }
+    });
+  }
 
   function refresh() {
     google.script.run.withSuccessHandler(drawPosts)
