@@ -210,12 +210,9 @@
   var NTFY_TOPIC = 'cg-gonggao-74c0a8f51d';
   var RECEIVE_URL = 'https://ken95049-ui.github.io/lucky-lotto/gonggao/';
   function browserPush(level, target, m) {
-    /* ntfy.sh 自 2026/12/16 起擋掉「從網頁直接送」，所以一律請 Google 代送 */
-    google.script.run.withSuccessHandler(function () {
-      m.className = 'msg ok'; m.textContent = '已發送！平板已收到通知。';
-    }).withFailureHandler(function (e) {
-      m.className = 'msg err'; m.textContent = '公告已存好，但通知沒送出（' + e.message + '），平板打開公告頁仍看得到。';
-    }).pushNow(PW, level, target);
+    /* 網頁版送不了 ntfy 通知（ntfy 擋網頁、Google 額度共用），通知請用主電腦的 HTA 發布 */
+    m.className = 'msg ok';
+    m.textContent = '公告已存好（平板打開公告頁就看得到）。要讓平板響通知，請用主電腦的「生產部公告-發布」HTA 發。';
   }
   function browserPushDirect(level, target, m) {
     var teams = target === '全部' ? TEAMS : [target];
