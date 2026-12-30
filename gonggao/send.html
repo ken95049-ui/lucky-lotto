@@ -226,8 +226,14 @@
     });
     Promise.all(jobs).then(function (res) {
       var bad = res.filter(function (x) { return !x; }).length;
-      if (!bad) { m.className = 'msg ok'; m.textContent = '已發送！平板已收到通知。'; }
-      else { m.className = 'msg err'; m.textContent = '公告已存好，但有 ' + bad + ' 組通知沒送出，平板打開公告頁仍看得到。'; }
+      if (!bad) { m.className = 'msg ok'; m.textContent = '已發送！平板已收到通知。（直送）'; return; }
+      /* 這台裝置連不到 ntfy（例如公司網路擋住），改請 Google 代送 */
+      m.className = 'msg ok'; m.textContent = '已發送！這台連不到通知伺服器，改由 Google 代送通知…';
+      google.script.run.withSuccessHandler(function () {
+        m.className = 'msg ok'; m.textContent = '已發送！平板已收到通知。（Google 代送）';
+      }).withFailureHandler(function (e) {
+        m.className = 'msg err'; m.textContent = '公告已存好，但通知沒送出（' + e.message + '），平板打開公告頁仍看得到。';
+      }).pushNow(PW, level, target);
     });
   }
 
