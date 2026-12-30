@@ -284,9 +284,30 @@
             .withdrawAnnouncement(PW, x.id);
         };
         d.appendChild(b);
+      } else {
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'mini'; del.textContent = '🗑 刪除';
+        del.style.alignSelf = 'flex-end';
+        del.onclick = function () {
+          if (!confirm('要永久刪除這則公告嗎？（試算表那一列也會一起刪掉，不能復原）\n\n' + x.title)) return;
+          del.disabled = true; del.textContent = '刪除中…';
+          google.script.run.withSuccessHandler(refresh).withFailureHandler(function (e) { del.disabled = false; del.textContent = '🗑 刪除'; alert(e.message); })
+            .deleteAnnouncement(PW, x.id);
+        };
+        d.appendChild(del);
       }
       box.appendChild(d);
     });
+    var offCount = res.items.filter(function (x) { return x.status === '已撤下'; }).length;
+    if (offCount > 1) {
+      var all = document.createElement('button'); all.type = 'button'; all.className = 'mini'; all.textContent = '🗑 一次刪除全部已撤下（' + offCount + ' 則）';
+      all.onclick = function () {
+        if (!confirm('要永久刪除全部 ' + offCount + ' 則已撤下的公告嗎？（試算表也會一起刪掉，不能復原）')) return;
+        all.disabled = true; all.textContent = '刪除中…';
+        google.script.run.withSuccessHandler(refresh).withFailureHandler(function (e) { all.disabled = false; alert(e.message); })
+          .deleteAnnouncement(PW, '*');
+      };
+      box.insertBefore(all, box.firstChild);
+    }
   }
 
   /* 修改密碼 */
